@@ -730,6 +730,20 @@ export const AppWrapper = ({ children } : { children : ReactNode}) => {
       }
     };
 
+    const fetchSummerAllocationStatus = async (semester: string) => {
+      try {
+        // const semester_data = {
+        //   semester: semester,
+        // }
+        const data = await apiFetch(`/api/allocation/status/summer?semesterName=${semester}`);
+        
+        return data
+      } catch (error) {
+        console.error('Failed to fetch special allocation courses:', error);
+        throw error;
+      }
+    };
+
     const fetchSpecializations = async () => {
       try {
           const data = await apiFetch('/api/manage-uploads/specialization');
@@ -1075,7 +1089,7 @@ export const AppWrapper = ({ children } : { children : ReactNode}) => {
                 isInMaintenace, setIsInMaintenace, toggleMaintenanceMode, fetchClassOptions, utoken, uid, setUToken, setUId,
                 isAllocationClosed, setIsAllocationClosed, toggleCloseAllocationStatus, fetchAllocatationMetrics, fetchSession,
                 fetchCoursesMainList,                isFirstSemesterActive, toggleFirstSemesterStatus, isSecondSemesterActive, toggleSecondSemesterStatus,
-                isSummerSemesterActive, toggleSummerSemesterStatus,
+                isSummerSemesterActive, toggleSummerSemesterStatus, fetchSummerAllocationStatus
             }}
         >
             { children }

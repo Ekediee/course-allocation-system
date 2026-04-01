@@ -33,6 +33,10 @@ type Program = {
     levels: Level[];
 };
 
+type AllocationStatus = {
+    is_submitted: boolean;
+}
+
 const Allocate = () => {
     const { 
         fetchCourseSA,
@@ -42,7 +46,8 @@ const Allocate = () => {
         selectedProgram,
         selectedBulletin,
         selectedSemester,
-        isAllocationClosed
+        isAllocationClosed,
+        fetchSummerAllocationStatus
     } = useAppContext()
 
     
@@ -53,6 +58,13 @@ const Allocate = () => {
         program: selectedProgram,
         semester: selectedSemester,
     }
+
+    // check allocation submission status
+    const { data: allocationStatus } = useQuery<AllocationStatus>({
+        queryKey: ['allocation_status', selectedSemester],
+        queryFn: () => fetchSummerAllocationStatus(selectedSemester),
+        enabled: !!selectedSemester,
+    });
 
     const { data: saCourses, isLoading, error } = useQuery<Level[]>({
         queryKey: ['sacourse'], // Add bulletin to the key
@@ -119,10 +131,10 @@ const Allocate = () => {
                                         </Badge>
                                     ) : (
                                         <>
-                                        {isAllocationClosed ? (
+                                        {(isAllocationClosed || (selectedSemester === "Summer Semester" && allocationStatus?.is_submitted)) ? (
                                             <Button variant="secondary" 
                                                 className="text-gray-500" 
-                                                disabled={isAllocationClosed}
+                                                disabled={isAllocationClosed || (selectedSemester === "Summer Semester" && allocationStatus?.is_submitted)}
                                             >
                                                 Allocate Lecturer
                                             </Button>

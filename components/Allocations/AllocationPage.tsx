@@ -55,7 +55,7 @@ const AllocationPage = ({allocationPage, url}: any) => {
         });
 
     const { data: semesters, isLoading, error } = queryResult;
-    console.log("semesters", semesters)
+    
     const semesterdata: Semester | undefined = semesters?.find(
         (sem: Semester) => sem.id === semesters[0].id
     );
