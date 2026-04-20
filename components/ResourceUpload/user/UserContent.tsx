@@ -2,7 +2,7 @@
 import React from 'react'
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowDownWideNarrow, ChevronDown, ChevronLeft, ChevronRight, Loader2, Search } from 'lucide-react';
+import { ArrowDownWideNarrow, ChevronDown, ChevronLeft, ChevronRight, Eye, Loader2, Search } from 'lucide-react';
 import EmptyPage from './EmptyPage';
 import { useAppContext } from '@/contexts/ContextProvider'
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,6 +15,7 @@ import { useTable } from '@/lib/useTable';
 import DeleteConfirmationModal from '../department/DeleteConfirmationModal';
 import { Input } from '@/components/ui/input';
 import SearchTable from '@/components/SearchTable';
+import UmisFacultyModal from './UmisFacultyModal';
 // import { Combobox } from '@/components/ui/combobox';
 
 const UserContent = () => {
@@ -26,6 +27,7 @@ const UserContent = () => {
     const [selectedDepartment, setSelectedDepartment] = React.useState('');
     const [selectedUser, setSelectedUser] = React.useState<any>(null);
     const [isEditModalOpen, setIsEditModalOpen] = React.useState(false);
+    
     const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
     const { toast } = useToast();
 
@@ -33,7 +35,9 @@ const UserContent = () => {
         fetchUsers,
         isUploading,
         fetchDepartmentName,
-        role
+        role,
+        isViewUMISFacultyOpen, 
+        setIsViewUMISFacultyOpen
     } = useAppContext()
 
     const queryClient = useQueryClient();
@@ -64,6 +68,10 @@ const UserContent = () => {
     const handleEdit = (user: any) => {
         setSelectedUser(user);
         setIsEditModalOpen(true);
+    };
+
+    const handleViewFaculty = () => {
+        setIsViewUMISFacultyOpen(true);
     };
 
     const handleDelete = (user: any) => {
@@ -146,10 +154,13 @@ const UserContent = () => {
                     <div className="flex justify-between items-center p-2 pt-4">
                         <SearchTable setSearchTerm={setSearchTerm} />
                         <div className="flex items-center gap-2">
-                            <div className="flex items-center p-2 rounded-lg bg-white shadow-md">
-                                <ArrowDownWideNarrow className="h-4 w-4 mr-2" /> Sort by <ChevronDown className="ml-1 h-4 w-4" />
-                            </div>
-                            <UserModal btnName="Add Lecturer" onAddUser={() => queryClient.invalidateQueries({ queryKey: ['users'] })}/>
+                            
+                        <Button variant="outline" className="border-blue-700 text-blue-700" size="sm" onClick={handleViewFaculty}>
+                            <Eye className="h-4 w-4" />
+                            Check UMIS List
+                        </Button>
+                            
+                        <UserModal btnName="Add Lecturer" onAddUser={() => queryClient.invalidateQueries({ queryKey: ['users'] })}/>
                         </div>
                     </div>
                     {paginatedUsers && paginatedUsers.length > 0 ? (
@@ -214,6 +225,13 @@ const UserContent = () => {
                 isOpen={isEditModalOpen}
                 onClose={() => setIsEditModalOpen(false)}
                 onAddUser={() => queryClient.invalidateQueries({ queryKey: ['users'] })}
+            />
+        )}
+
+        {isViewUMISFacultyOpen && (
+            <UmisFacultyModal
+                isOpen={isViewUMISFacultyOpen}
+                onClose={() => setIsViewUMISFacultyOpen(false)}
             />
         )}
 

@@ -487,8 +487,18 @@ export const AppWrapper = ({ children } : { children : ReactNode}) => {
     };
 
     const fetchClassOptions = async () => {
-      // const data = await apiFetch(`/api/allocation/class-options`);
       const data = await apiFetch('/api/allocation/class-options', {
+        method: 'POST',
+        headers: {
+        'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({utoken, uid}),
+      });
+      return data;
+    };
+
+    const fetchFaculty = async () => {
+      const data = await apiFetch('/api/lecturers/umis-list', {
         method: 'POST',
         headers: {
         'Content-Type': 'application/json',
@@ -1058,6 +1068,8 @@ export const AppWrapper = ({ children } : { children : ReactNode}) => {
       }
     };
 
+    const [isViewUMISFacultyOpen, setIsViewUMISFacultyOpen] = React.useState(false);
+
     return (
         <AppContext.Provider
             value={{
@@ -1089,7 +1101,7 @@ export const AppWrapper = ({ children } : { children : ReactNode}) => {
                 isInMaintenace, setIsInMaintenace, toggleMaintenanceMode, fetchClassOptions, utoken, uid, setUToken, setUId,
                 isAllocationClosed, setIsAllocationClosed, toggleCloseAllocationStatus, fetchAllocatationMetrics, fetchSession,
                 fetchCoursesMainList,                isFirstSemesterActive, toggleFirstSemesterStatus, isSecondSemesterActive, toggleSecondSemesterStatus,
-                isSummerSemesterActive, toggleSummerSemesterStatus, fetchSummerAllocationStatus
+                isSummerSemesterActive, toggleSummerSemesterStatus, fetchSummerAllocationStatus, fetchFaculty, isViewUMISFacultyOpen, setIsViewUMISFacultyOpen
             }}
         >
             { children }
