@@ -18,6 +18,7 @@ const SessionContent = () => {
     const {
         sessionData,
         setSessionData,
+        role
     } = useAppContext()
 
     const fetchSessions = async () => {
@@ -79,6 +80,8 @@ const SessionContent = () => {
             </div>
         );
     }
+
+    const canActivate = role === 'superadmin';
     
     const handleActivate = async (id: any) => {
         const session_data = {
@@ -166,7 +169,7 @@ const SessionContent = () => {
                                     </TableCell>
                                     <TableCell className="text-center">
                                         {!session.is_active && (
-                                            <Button size="sm" className="ml-2 bg-green-600 hover:bg-green-500" onClick={() => handleActivate(session.id)}>
+                                            <Button disabled={!canActivate} size="sm" className="ml-2 bg-green-600 hover:bg-green-500" onClick={() => handleActivate(session.id)}>
                                                 Activate
                                             </Button>
                                         )}
