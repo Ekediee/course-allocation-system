@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Academic_Session } from '@/contexts/ContextProvider';
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/hooks/use-toast';
 
 const SessionContent = () => {
     const {
@@ -79,6 +80,49 @@ const SessionContent = () => {
         );
     }
     
+    const handleActivate = async (id: any) => {
+        const session_data = {
+            session_id: id
+        }
+        try {
+            const res = await fetch('/api/manage-uploads/session', {
+                method: 'PUT',
+                headers: {
+                'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(session_data),
+            });
+
+            if (res.status.toString().startsWith("40")) {
+                const data = await res.json();
+                toast({
+                    variant: "destructive",
+                    title: "Something is wrong",
+                    description: data.error
+                });
+                return;
+            }
+
+            if (res.ok) {
+                const data = await res.json();
+                await fetchSessions();
+
+                toast({
+                    variant: "success",
+                    title: "Session Activated Successfully",
+                    description: data.message,
+                });
+            }
+            
+        } catch (err) {
+        toast({
+            variant: "destructive",
+            title: "Session Activation Failed",
+            description: (err as Error).message,
+            });
+        }
+    }
+
   return (
     <>
         <TabsContent value="session" >
@@ -92,7 +136,7 @@ const SessionContent = () => {
                             <div className="flex items-center p-2 rounded-lg bg-white shadow-md">
                                 <ArrowDownWideNarrow className="h-4 w-4 mr-2" /> Sort by <ChevronDown className="ml-1 h-4 w-4" />
                             </div>
-                            <SessionModal btnName="Active Session" onSessionAdded={fetchSessions} />
+                            <SessionModal btnName="Activate Session" onSessionAdded={fetchSessions} />
                         </div>
                     </div>
                     {sessionData?.length > 0 ? (
@@ -110,11 +154,23 @@ const SessionContent = () => {
                                 <TableRow key={session.id}>
                                     <TableCell >{session.name}</TableCell>
                                     <TableCell className="text-center">
-                                        {session.is_active && <Badge variant="outline" className="text-green-500 bg-green-100">
-                                            {session.is_active ? "Active" : "Inactive"}
-                                        </Badge>}
+                                        {session.is_active ? (
+                                            <Badge variant="outline" className="text-green-500 bg-green-100">
+                                                Active
+                                            </Badge>
+                                        ) : (
+                                            <Badge variant="outline" className="text-red-500 bg-red-100">
+                                                Inactive
+                                            </Badge>
+                                        )}
                                     </TableCell>
-                                    <TableCell className="text-center"></TableCell>
+                                    <TableCell className="text-center">
+                                        {!session.is_active && (
+                                            <Button size="sm" className="ml-2 bg-green-600 hover:bg-green-500" onClick={() => handleActivate(session.id)}>
+                                                Activate
+                                            </Button>
+                                        )}
+                                    </TableCell>
                                 </TableRow>
                             ))}
                             </TableBody>

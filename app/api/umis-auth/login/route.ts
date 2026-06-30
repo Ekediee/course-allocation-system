@@ -20,8 +20,18 @@ export const POST = async (req: any) => {
     let errorData = null;
     if (!res.ok) {
       try {
-        errorData = await res.json();
+        // Read the response body as text first (consumes the stream safely)
+        const textResponse = await res.text();
+        
+        // Attempt to parse the text as JSON
+        try {
+          errorData = textResponse ? JSON.parse(textResponse) : {};
+        } catch {
+          // If parsing fails, it's plain text/HTML (e.g., a 500 Server Error)
+          errorData = textResponse;
+        }
       } catch {
+        // Fallback in case reading the response body fails completely
         errorData = {};
       }
 
