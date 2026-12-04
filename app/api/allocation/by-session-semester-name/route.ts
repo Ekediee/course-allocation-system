@@ -1,5 +1,6 @@
 import { getBackendApiUrl } from '@/lib/api';
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import logger from '@/lib/server-only/logger';
 
 export interface AllocatedLecturer {
@@ -41,9 +42,22 @@ export interface AllocationBySessionSemesterResponse {
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Accept',
 };
+
+const postPayloadSchema = z.object({
+  session: z
+    .string({ message: 'Missing or invalid required field: session' })
+    .trim()
+    .min(1, { message: 'Missing or invalid required field: session' }),
+  semester: z
+    .string({ message: 'Invalid field: semester must be a string' })
+    .trim()
+    .nullable()
+    .optional()
+    .transform((val) => (val && val.length > 0 ? val : undefined)),
+});
 
 const parseBackendResponse = async (res: Response) => {
   const contentType = res.headers.get('content-type') || '';
@@ -74,30 +88,7 @@ export const OPTIONS = async () => {
   return new NextResponse(null, { status: 204, headers: corsHeaders });
 };
 
-export const GET = async (req: NextRequest) => {
-  const session = req.nextUrl.searchParams.get('session')?.trim();
-  const semester = req.nextUrl.searchParams.get('semester')?.trim();
-
-  logger.info({
-    url: req.url,
-    method: req.method,
-    session,
-    semester,
-    message: 'Fetching course allocations by session and semester name',
-  });
-
-  if (!session) {
-    const errorMessage = 'Missing required query parameter: session';
-    logger.error({
-      message: 'Fetching course allocations by session and semester name failed',
-      error: errorMessage,
-    });
-    return NextResponse.json(
-      { error: errorMessage },
-      { status: 400, headers: corsHeaders }
-    );
-  }
-
+const fetchAllocationsFromBackend = async (session: string, semester?: string) => {
   try {
     const queryParts = [`session=${encodeURIComponent(session)}`];
     if (semester) {
@@ -143,4 +134,77 @@ export const GET = async (req: NextRequest) => {
       { status: 500, headers: corsHeaders }
     );
   }
+};
+
+export const GET = async (req: NextRequest) => {
+  const session = req.nextUrl.searchParams.get('session')?.trim();
+  const semester = req.nextUrl.searchParams.get('semester')?.trim();
+
+  logger.info({
+    url: req.url,
+    method: req.method,
+    session,
+    semester,
+    message: 'Fetching course allocations by session and semester name',
+  });
+
+  if (!session) {
+    const errorMessage = 'Missing required query parameter: session';
+    logger.error({
+      message: 'Fetching course allocations by session and semester name failed',
+      error: errorMessage,
+    });
+    return NextResponse.json(
+      { error: errorMessage },
+      { status: 400, headers: corsHeaders }
+    );
+  }
+
+  return fetchAllocationsFromBackend(session, semester);
+};
+
+export const POST = async (req: NextRequest) => {
+  let rawBody: unknown;
+  try {
+    rawBody = await req.json();
+  } catch {
+    const errorMessage = 'Invalid JSON payload';
+    logger.error({
+      url: req.url,
+      method: req.method,
+      message: 'Fetching course allocations by session and semester name failed',
+      error: errorMessage,
+    });
+    return NextResponse.json(
+      { error: errorMessage },
+      { status: 400, headers: corsHeaders }
+    );
+  }
+
+  const parsed = postPayloadSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    const errorMessage =
+      parsed.error.issues[0]?.message || 'Invalid request payload';
+    logger.error({
+      url: req.url,
+      method: req.method,
+      message: 'Fetching course allocations by session and semester name failed',
+      error: errorMessage,
+    });
+    return NextResponse.json(
+      { error: errorMessage },
+      { status: 400, headers: corsHeaders }
+    );
+  }
+
+  const { session, semester } = parsed.data;
+  logger.info({
+    url: req.url,
+    method: req.method,
+    session,
+    semester,
+    message: 'Fetching course allocations by session and semester name',
+  });
+
+  return fetchAllocationsFromBackend(session, semester);
 };
