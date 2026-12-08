@@ -213,6 +213,12 @@ const Login = () => {
               Login Here <ArrowUpRight size={16} className="w-4 h-4" />
             </Link>
           </div>
+          <div className="flex justify-center items-center mt-3 gap-2">
+            <p className="text-sm text-gray-600">Building an integration?</p>
+            <Link href="/api-docs" className="flex justify-center items-center text-sm text-blue-600 hover:underline">
+              API Documentation <ArrowUpRight size={16} className="w-4 h-4" />
+            </Link>
+          </div>
           <Toaster />
         </div>
 
