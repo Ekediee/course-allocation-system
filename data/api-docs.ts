@@ -630,28 +630,22 @@ func main() {
     sampleResponseStatus: '200 OK',
     sampleResponse: {
       session: {
-        id: 1,
         name: '2025/2026',
       },
       semesters: [
         {
-          id: 1,
           name: 'First Semester',
           programs: [
             {
-              id: 3,
               name: 'Computer Science',
               courses: [
                 {
-                  allocation_id: 42,
-                  course_id: 105,
                   code: 'COSC 201',
                   title: 'Computer Programming I',
                   unit: 3,
                   group_name: 'Group A',
                   class_option: 'Main',
                   lecturer: {
-                    id: 12,
                     staff_id: 'STF001',
                     name: 'Dr. Jane Doe',
                   },

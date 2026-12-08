@@ -51,6 +51,35 @@ const samplePayload = {
   ],
 };
 
+const expectedSanitizedPayload = {
+  session: {
+    name: '2025/2026',
+  },
+  semesters: [
+    {
+      name: 'First Semester',
+      programs: [
+        {
+          name: 'Computer Science',
+          courses: [
+            {
+              code: 'COSC 201',
+              title: 'Computer Programming I',
+              unit: 3,
+              group_name: 'Group A',
+              class_option: 'Main',
+              lecturer: {
+                staff_id: 'STF001',
+                name: 'Dr. Jane Doe',
+              },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 describe('GET /api/allocation/by-session-semester-name', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -95,7 +124,7 @@ describe('GET /api/allocation/by-session-semester-name', () => {
       }
     );
     expect(res.status).toBe(200);
-    expect(body).toEqual(samplePayload);
+    expect(body).toEqual(expectedSanitizedPayload);
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
   });
 
@@ -125,7 +154,7 @@ describe('GET /api/allocation/by-session-semester-name', () => {
       }
     );
     expect(res.status).toBe(200);
-    expect(body).toEqual(samplePayload);
+    expect(body).toEqual(expectedSanitizedPayload);
   });
 
   it('propagates JSON error responses from the backend', async () => {
@@ -263,7 +292,7 @@ describe('POST /api/allocation/by-session-semester-name', () => {
       }
     );
     expect(res.status).toBe(200);
-    expect(body).toEqual(samplePayload);
+    expect(body).toEqual(expectedSanitizedPayload);
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
   });
 
@@ -301,6 +330,6 @@ describe('POST /api/allocation/by-session-semester-name', () => {
       }
     );
     expect(res.status).toBe(200);
-    expect(body).toEqual(samplePayload);
+    expect(body).toEqual(expectedSanitizedPayload);
   });
 });
