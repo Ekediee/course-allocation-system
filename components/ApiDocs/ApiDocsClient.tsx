@@ -178,13 +178,13 @@ export const ApiDocsClient: React.FC = () => {
               </button>
             </div>
 
-            <Link
+            {/* <Link
               href="/"
               className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-800 transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Portal Login</span>
-            </Link>
+            </Link> */}
           </div>
         </div>
       </header>
